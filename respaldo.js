@@ -108,4 +108,16 @@
   tools.insertBefore(btn, tools.firstChild);
   btn.addEventListener('click', open);
   M.backup = { open, parse, saved };
+
+  /* The first time on a device that is not linked yet, the sheet opens by itself, once:
+     that is how a person learns where their key goes. After that it is the button. */
+  if (M.sync) {
+    window.addEventListener('load', () => setTimeout(() => {
+      const p = M.get('prefs');
+      if (p.syncAsked || M.sync.linked() || M.sheet.isOpen()) return;
+      p.syncAsked = true;
+      M.save('prefs');
+      open();
+    }, 900));
+  }
 })(window.M27);
