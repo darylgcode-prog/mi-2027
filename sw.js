@@ -1,7 +1,7 @@
 /* Mi 2027: keeps a copy of the app so it opens without a connection.
    What the person writes is not here: that stays in the browser's own storage. */
-const CACHE = 'mi2027-20261229-211836';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/art.js', 'js/plan.js', 'js/avance.js', 'js/hoy.js', 'js/semana.js', 'js/vida.js', 'js/app.js', 'pwa.js', 'respaldo.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'mi2027-20261229-214906';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/art.js', 'js/plan.js', 'js/avance.js', 'js/hoy.js', 'js/semana.js', 'js/vida.js', 'js/app.js', 'pwa.js', 'sync.js', 'respaldo.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

@@ -1,6 +1,6 @@
 'use strict';
-/* Web version only: everything lives in this browser, so the person can keep a copy in a file
-   and bring it back, here or on another computer. */
+/* Web version only: the "Mis datos" button. Its sheet holds the link between devices (sync.js)
+   and the backup: everything saved in this browser goes to a file and comes back from it. */
 (function (M) {
   const { $, esc } = M;
   const LS = 'mi2027:';
@@ -46,24 +46,33 @@
     return docs;
   }
 
+  /* The file replaces what this browser holds. With linked devices it has to win there too: what it
+     brings counts as edited now, and what it leaves out is marked to be dropped everywhere. */
   function restore(docs) {
-    const old = [];
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(LS) === 0 && DOC.test(k.slice(LS.length))) old.push(k); }
-    old.forEach(k => localStorage.removeItem(k));
+    const old = Object.keys(saved()), now = Date.now();
+    if (M.sync && M.sync.linked()) {
+      Object.keys(docs).forEach(k => { docs[k]._t = now; });
+      M.sync.dropped(old.filter(k => !docs[k]), now);
+    }
+    old.forEach(k => localStorage.removeItem(LS + k));
     Object.keys(docs).forEach(k => localStorage.setItem(LS + k, JSON.stringify(docs[k])));
     location.reload();
   }
 
   function open() {
-    const last = M.get('prefs').backupAt;
+    const last = M.get('prefs').backupAt, linked = !!(M.sync && M.sync.linked());
     M.sheet.open({
-      title: 'Respaldo', small: true,
-      body: '<div class="bk"><p>Todo lo que anotas vive solo en este equipo. Guarda un respaldo de vez en cuando: es un archivo con tus metas, tu avance, tu semana y cada día anotado.</p>' +
+      title: 'Tus datos', small: true,
+      body: '<div class="bk">' + (M.sync ? '<div class="grp" id="sy"></div>' : '') +
+        '<div class="grp"><h3>Respaldo</h3>' +
+        '<p>' + (linked ? 'Un archivo con tus metas, tu avance, tu semana y cada día anotado, por si un día pierdes la clave.'
+          : 'Todo lo que anotas vive solo en este equipo. Guarda un respaldo de vez en cuando: es un archivo con tus metas, tu avance, tu semana y cada día anotado.') + '</p>' +
         '<p class="note" id="bk-last">' + (last ? 'Último respaldo: ' + esc(dia(new Date(last))) + '.' : 'Aún no has guardado ninguno.') + '</p>' +
-        '<div class="bk-acts"><button type="button" class="cta" id="bk-save">Guardar respaldo</button><button type="button" class="ghost-btn" id="bk-pick">Cargar un respaldo…</button></div>' +
+        '<div class="bk-acts"><button type="button" class="' + (M.sync ? 'ghost-btn' : 'cta') + '" id="bk-save">Guardar respaldo</button><button type="button" class="ghost-btn" id="bk-pick">Cargar un respaldo…</button></div>' +
         '<input type="file" id="bk-file" accept="application/json,.json" hidden>' +
-        '<div class="bk-msg" id="bk-msg" role="status" aria-live="polite"></div></div>',
-      foot: '<span class="sp"></span><button type="button" class="ghost-btn" data-act="cancel">Cerrar</button>'
+        '<div class="bk-msg" id="bk-msg" role="status" aria-live="polite"></div></div></div>',
+      foot: '<span class="sp"></span><button type="button" class="ghost-btn" data-act="cancel">Cerrar</button>',
+      onSubmit() { if (M.sync) M.sync.enter(); return false; }
     });
     const body = $('#sheet-body'), msg = $('#bk-msg', body), file = $('#bk-file', body);
     let found = null;
@@ -81,19 +90,20 @@
       try { text = await f.text(); } catch (e) { /* unreadable */ }
       found = parse(text);
       if (!found) { msg.textContent = 'Ese archivo no es un respaldo de Mi 2027.'; return; }
-      msg.innerHTML = '<p>Respaldo' + (found.when ? ' del ' + esc(dia(found.when)) : '') + ', con ' + count(daysIn(found.docs)) + '. Al cargarlo se reemplaza lo que hay ahora en este equipo.</p>' +
-        '<button type="button" class="ghost-btn warn" id="bk-apply">Reemplazar mis datos</button>';
+      msg.innerHTML = '<p>Respaldo' + (found.when ? ' del ' + esc(dia(found.when)) : '') + ', con ' + count(daysIn(found.docs)) + '. Al cargarlo se reemplaza lo que hay ahora en este equipo' +
+        (M.sync && M.sync.linked() ? ' y en tus otros equipos' : '') + '.</p><button type="button" class="ghost-btn warn" id="bk-apply">Reemplazar mis datos</button>';
       $('#bk-apply', msg).focus();
     });
     msg.addEventListener('click', e => { if (e.target.closest('#bk-apply') && found) restore(found.docs); });
+    if (M.sync) M.sync.mount($('#sy', body));
   }
 
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'chip-btn';
   btn.id = 'btn-backup';
-  btn.title = 'Guardar o cargar un respaldo de tus datos';
-  btn.innerHTML = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4.5 3.5h9l2.5 2.5v10.5h-11.5zM7 3.5v4h5.5v-4M7 16.5v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Respaldo</span>';
+  btn.title = M.sync ? 'Tus equipos y tu respaldo' : 'Guardar o cargar un respaldo de tus datos';
+  btn.innerHTML = '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4.5 3.5h9l2.5 2.5v10.5h-11.5zM7 3.5v4h5.5v-4M7 16.5v-5h6v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Mis datos</span>';
   const tools = $('.tools');
   tools.insertBefore(btn, tools.firstChild);
   btn.addEventListener('click', open);

@@ -90,7 +90,7 @@ window.M27 = (function () {
   const LS = 'mi2027:';
   const LOCAL_ONLY = { prefs: 1 };
   const mem = {};
-  const subs = [];
+  const subs = [], savers = [];
   let sync = 'local';
 
   function lsGet(k) { try { const s = localStorage.getItem(LS + k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
@@ -119,9 +119,26 @@ window.M27 = (function () {
     const d = get(k);
     d._t = Date.now();
     lsSet(k, d);
-    if (!LOCAL_ONLY[k]) queue(k);
+    if (!LOCAL_ONLY[k]) { queue(k); savers.forEach(fn => { try { fn(k); } catch (e) { /* keep going */ } }); }
   }
   function reset(k) { mem[k] = defaultFor(k); save(k); }
+  /* Data that arrives from another device takes its place here without counting as edited here.
+     The object the screens already hold is refilled, so nothing keeps pointing at an old copy. */
+  function refill(k, d) {
+    const cur = mem[k];
+    if (cur) { Object.keys(cur).forEach(p => { delete cur[p]; }); Object.assign(cur, d); } else mem[k] = d;
+  }
+  function adopt(k, d) {
+    if (LOCAL_ONLY[k] || !sound(k, d)) return false;
+    refill(k, d);
+    lsSet(k, mem[k]);
+    return true;
+  }
+  /* Back to the starting content, as if it had never been saved in this browser. */
+  function forget(k) {
+    if (mem[k]) refill(k, defaultFor(k));
+    try { localStorage.removeItem(LS + k); } catch (e) { /* storage may be off */ }
+  }
   const edited = k => !!get(k)._t;
   const monthKey = ds => 'd-' + ds.slice(0, 7);
   const peekDay = ds => get(monthKey(ds)).days[ds.slice(8)] || null;
@@ -222,6 +239,7 @@ window.M27 = (function () {
     $, $$, esc, clamp, clone, pad2, ymd, reduced, isNight,
     dateAt, tOf, yearState, fecha, hora, planValue, figure, unitOf, agents,
     get, save, reset, edited, day, peekDay, saveDay, onChange, emit, connect, confetti, sample,
+    adopt, forget, stored: lsGet, keys: lsKeys, onSave: fn => savers.push(fn),
     syncState: () => sync,
     views: {}
   };

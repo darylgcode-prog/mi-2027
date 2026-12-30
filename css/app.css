@@ -465,5 +465,20 @@ select.in option{color:#18226e;background:#fff}
 .bk-msg{min-height:1.5em;font-size:13.5px;color:var(--ink-2)}
 .bk-msg p{margin:0 0 10px;color:var(--ink)}
 .ghost-btn.warn{border-color:var(--warn);color:var(--warn)}
+
+/* ---------- web version: the same data on every device ---------- */
+.bk .grp{display:flex;flex-direction:column;gap:10px}
+.bk .grp+.grp{padding-top:14px;border-top:1px solid var(--line)}
+.bk .grp h3{margin-bottom:0}
+.bk-acts{align-items:center}
+.sy-lab{font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.sy-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:-6px}
+.sy-key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:600;letter-spacing:.05em;-webkit-user-select:all;user-select:all}
+.sy-in{text-transform:uppercase;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.05em}
+.sy-in::placeholder{opacity:.45}
+.sy-state{font-size:13px;color:var(--ink-2)}
+.sy-other{align-self:flex-start;font-size:12.5px}
+#btn-backup[data-sync]::after{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+#btn-backup[data-sync="ok"]::after{background:var(--good)}
 .tools .chip-btn{flex:none;white-space:nowrap}
 @media (max-width:1200px){#btn-backup span{display:none}}

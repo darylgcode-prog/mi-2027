@@ -12,7 +12,12 @@ Tiene cinco pantallas: **El plan**, **Mi avance**, **Hoy** (agua, lista del día
 
 ## Dónde quedan los datos
 
-Todo lo que se anota se guarda solo en el navegador del equipo donde se usa. No hay cuentas ni servidor. Si se borran los datos de navegación de este sitio, se pierde lo anotado; por eso el botón **Respaldo** guarda todo en un archivo y permite cargarlo de vuelta, en el mismo equipo o en otro.
+Todo lo que se anota se guarda en el navegador del equipo donde se usa. No hay cuentas.
+
+En **Mis datos** hay dos formas de no perderlo:
+
+- **En todos tus equipos.** Cada persona crea una clave y la escribe una vez en cada equipo; desde ahí el teléfono y el computador muestran lo mismo. Los datos se cifran en el navegador con esa clave antes de salir, así que el servidor de sincronización guarda algo que no puede leer. Crear una clave pide un código que tiene quien instaló la página.
+- **Respaldo.** Guarda todo en un archivo y permite cargarlo de vuelta, en el mismo equipo o en otro.
 
 ## Por dentro
 
