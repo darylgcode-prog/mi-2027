@@ -457,3 +457,13 @@ select.in option{color:#18226e;background:#fff}
 .install .go{display:inline-flex;align-items:center;gap:8px;height:32px;font-size:13.5px;font-weight:600;white-space:nowrap}
 .install .no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;opacity:.7}
 .install .no:hover{opacity:1;background:rgba(58,28,0,.12)}
+
+/* ---------- web version: backup sheet ---------- */
+.bk{display:flex;flex-direction:column;gap:12px;font-size:14.5px;line-height:1.5}
+.bk p{margin:0}
+.bk-acts{display:flex;flex-wrap:wrap;gap:8px}
+.bk-msg{min-height:1.5em;font-size:13.5px;color:var(--ink-2)}
+.bk-msg p{margin:0 0 10px;color:var(--ink)}
+.ghost-btn.warn{border-color:var(--warn);color:var(--warn)}
+.tools .chip-btn{flex:none;white-space:nowrap}
+@media (max-width:1200px){#btn-backup span{display:none}}
